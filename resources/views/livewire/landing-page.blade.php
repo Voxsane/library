@@ -210,7 +210,264 @@
     </div>
 </section>
 
-{{-- ═══════════════════════════════ 4. BUKU PALING POPULER ═══════════════════════════════ --}}
+{{-- ═══════════════════════════════ 4A. SLIDESHOW BUKU KEDATANGAN BARU (NEW ARRIVALS) ═══════════════════════════════ --}}
+<section class="py-16 lg:py-20 bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-white relative overflow-hidden border-t border-slate-800">
+
+    {{-- Background Glow & Pattern --}}
+    <div class="absolute inset-0 pointer-events-none">
+        <div class="absolute -top-32 left-1/4 w-96 h-96 rounded-full bg-emerald-500/10 blur-[100px]"></div>
+        <div class="absolute -bottom-32 right-1/4 w-96 h-96 rounded-full bg-teal-500/10 blur-[100px]"></div>
+        <div class="absolute inset-0 opacity-[0.04]" style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 28px 28px;"></div>
+    </div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+         x-data="{
+             activeSlide: 0,
+             itemsPerPage: 1,
+             totalItems: {{ $newArrivalBooks->count() }},
+             timer: null,
+             init() {
+                 this.updateItemsPerPage();
+                 window.addEventListener('resize', () => this.updateItemsPerPage());
+                 this.startTimer();
+             },
+             updateItemsPerPage() {
+                 if (window.innerWidth >= 1024) {
+                     this.itemsPerPage = 3;
+                 } else if (window.innerWidth >= 640) {
+                     this.itemsPerPage = 2;
+                 } else {
+                     this.itemsPerPage = 1;
+                 }
+             },
+             maxSlideIndex() {
+                 return Math.max(0, Math.ceil(this.totalItems / this.itemsPerPage) - 1);
+             },
+             next() {
+                 if (this.activeSlide >= this.maxSlideIndex()) {
+                     this.activeSlide = 0;
+                 } else {
+                     this.activeSlide++;
+                 }
+             },
+             prev() {
+                 if (this.activeSlide <= 0) {
+                     this.activeSlide = this.maxSlideIndex();
+                 } else {
+                     this.activeSlide--;
+                 }
+             },
+             startTimer() {
+                 this.stopTimer();
+                 this.timer = setInterval(() => this.next(), 4000);
+             },
+             stopTimer() {
+                 if (this.timer) clearInterval(this.timer);
+             }
+         }"
+         @mouseenter="stopTimer()"
+         @mouseleave="startTimer()">
+
+        {{-- Section Header --}}
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase tracking-widest">
+                    <span class="relative flex h-2 w-2">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                    </span>
+                    {{ __('landing.new_arrival_tag') }}
+                </span>
+                <h2 class="font-display text-3xl sm:text-4xl font-black text-white mt-3 tracking-tight">
+                    {{ __('landing.new_arrival_title') }}
+                </h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-xl">
+                    {{ __('landing.new_arrival_subtitle') }}
+                </p>
+            </div>
+
+            {{-- Slider Controls --}}
+            <div class="flex items-center gap-3 self-start md:self-auto">
+                <div class="flex items-center gap-2">
+                    <button @click="prev()"
+                            type="button"
+                            aria-label="Previous Slide"
+                            class="w-11 h-11 rounded-xl bg-slate-800/80 hover:bg-emerald-600 text-white border border-slate-700 hover:border-emerald-500 flex items-center justify-center transition-all duration-200 shadow-md active:scale-95 group">
+                        <svg class="w-5 h-5 group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <button @click="next()"
+                            type="button"
+                            aria-label="Next Slide"
+                            class="w-11 h-11 rounded-xl bg-slate-800/80 hover:bg-emerald-600 text-white border border-slate-700 hover:border-emerald-500 flex items-center justify-center transition-all duration-200 shadow-md active:scale-95 group">
+                        <svg class="w-5 h-5 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <a href="{{ route('catalog') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-300 hover:text-white bg-emerald-950/60 hover:bg-emerald-600 border border-emerald-500/40 transition-all duration-200">
+                    {{ __('landing.btn_view_all_catalog') }}
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                </a>
+            </div>
+        </div>
+
+        {{-- Carousel Slider Container --}}
+        @if($newArrivalBooks->isNotEmpty())
+            <div class="overflow-hidden rounded-3xl p-1 -m-1">
+                <div class="flex transition-transform duration-500 ease-out gap-5 sm:gap-6"
+                     :style="'transform: translateX(-' + (activeSlide * 100) + '%)'">
+
+                    @foreach($newArrivalBooks as $book)
+                        @php
+                            $categoryCode = $book->category->code ?? '';
+                            $gradientClass = match($categoryCode) {
+                                'TECH' => 'from-slate-800 via-indigo-950 to-slate-900',
+                                'FIC'  => 'from-emerald-900 via-teal-950 to-slate-900',
+                                'SCI'  => 'from-blue-900 via-cyan-950 to-slate-900',
+                                'HIST' => 'from-amber-900 via-stone-900 to-slate-950',
+                                'BUS'  => 'from-slate-800 via-emerald-950 to-slate-950',
+                                'SELF' => 'from-purple-900 via-slate-900 to-indigo-950',
+                                default => 'from-slate-800 via-slate-900 to-emerald-950',
+                            };
+                        @endphp
+
+                        <div class="w-full sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)] flex-shrink-0">
+                            <div class="group bg-slate-800/90 rounded-2xl border border-slate-700/80 p-4 sm:p-5 hover:border-emerald-400 hover:shadow-2xl hover:shadow-emerald-950/40 hover:-translate-y-1.5 transition-all duration-300 flex gap-4 items-start relative overflow-hidden h-full">
+
+                                {{-- COVER THUMBNAIL --}}
+                                <div class="w-24 sm:w-28 flex-shrink-0 aspect-[3/4] rounded-xl overflow-hidden shadow-lg relative bg-slate-950 border border-slate-700/60">
+                                    @if(!empty($book->cover_thumbnail))
+                                        <img src="{{ asset('storage/' . $book->cover_thumbnail) }}"
+                                             alt="{{ $book->title }}"
+                                             loading="lazy"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                        <div class="hidden w-full h-full bg-gradient-to-br {{ $gradientClass }} p-3 flex-col justify-between relative border-l-4 border-emerald-400/50">
+                                            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 8px 8px;"></div>
+                                            <span class="relative z-10 inline-block text-[7px] font-extrabold tracking-wider uppercase bg-white/15 text-emerald-200 px-1.5 py-0.5 rounded border border-white/10 truncate max-w-full">
+                                                {{ $book->category->name ?? 'Buku' }}
+                                            </span>
+                                            <div class="relative z-10 text-center">
+                                                <svg class="w-7 h-7 mx-auto text-emerald-300/80 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                                </svg>
+                                                <p class="text-white font-extrabold text-[9px] line-clamp-3 leading-tight">{{ $book->title }}</p>
+                                            </div>
+                                            <p class="relative z-10 text-[8px] text-emerald-300/70 truncate">{{ $book->author }}</p>
+                                        </div>
+                                    @elseif(!empty($book->cover_image))
+                                        <img src="{{ asset('storage/' . $book->cover_image) }}"
+                                             alt="{{ $book->title }}"
+                                             loading="lazy"
+                                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                        <div class="hidden w-full h-full bg-gradient-to-br {{ $gradientClass }} p-3 flex-col justify-between relative border-l-4 border-emerald-400/50">
+                                            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 8px 8px;"></div>
+                                            <span class="relative z-10 inline-block text-[7px] font-extrabold tracking-wider uppercase bg-white/15 text-emerald-200 px-1.5 py-0.5 rounded border border-white/10 truncate max-w-full">
+                                                {{ $book->category->name ?? 'Buku' }}
+                                            </span>
+                                            <div class="relative z-10 text-center">
+                                                <svg class="w-7 h-7 mx-auto text-emerald-300/80 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                                </svg>
+                                                <p class="text-white font-extrabold text-[9px] line-clamp-3 leading-tight">{{ $book->title }}</p>
+                                            </div>
+                                            <p class="relative z-10 text-[8px] text-emerald-300/70 truncate">{{ $book->author }}</p>
+                                        </div>
+                                    @else
+                                        <div class="w-full h-full bg-gradient-to-br {{ $gradientClass }} p-3 flex flex-col justify-between relative border-l-4 border-emerald-400/50">
+                                            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle, #fff 1px, transparent 1px); background-size: 8px 8px;"></div>
+                                            <span class="relative z-10 inline-block text-[7px] font-extrabold tracking-wider uppercase bg-white/15 text-emerald-200 px-1.5 py-0.5 rounded border border-white/10 truncate max-w-full">
+                                                {{ $book->category->name ?? 'Buku' }}
+                                            </span>
+                                            <div class="relative z-10 text-center">
+                                                <svg class="w-7 h-7 mx-auto text-emerald-300/80 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                                </svg>
+                                                <p class="text-white font-extrabold text-[9px] line-clamp-3 leading-tight">{{ $book->title }}</p>
+                                            </div>
+                                            <p class="relative z-10 text-[8px] text-emerald-300/70 truncate">{{ $book->author }}</p>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- DETAILS --}}
+                                <div class="flex-1 min-w-0 flex flex-col justify-between self-stretch">
+                                    <div>
+                                        <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300 bg-emerald-950/80 px-2 py-0.5 rounded-md border border-emerald-500/30 truncate max-w-[110px]">
+                                                {{ $book->category->name ?? 'Umum' }}
+                                            </span>
+
+                                            {{-- New Badge --}}
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 shadow-sm">
+                                                ✨ {{ __('landing.new_arrival_tag') }}
+                                            </span>
+                                        </div>
+
+                                        <h3 class="font-extrabold text-white text-sm sm:text-base leading-snug line-clamp-2 mb-1 group-hover:text-emerald-300 transition-colors">
+                                            {{ $book->title }}
+                                        </h3>
+
+                                        <p class="text-xs text-slate-400 font-medium mb-2.5 truncate">
+                                            {{ __('books.author') }}: <span class="text-slate-300 font-semibold">{{ $book->author }}</span>
+                                        </p>
+
+                                        @if($book->genres->isNotEmpty())
+                                            <div class="flex flex-wrap gap-1 mb-3">
+                                                @foreach($book->genres->take(3) as $g)
+                                                    <span class="text-[10px] font-bold text-slate-300 bg-slate-700/60 px-2 py-0.5 rounded-md border border-slate-600/60">
+                                                        {{ $g->name }}
+                                                    </span>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+
+                                    <div class="pt-2.5 border-t border-slate-700/60 flex items-center justify-between mt-auto">
+                                        <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-300 bg-emerald-950/60 px-2.5 py-1 rounded-lg border border-emerald-500/30">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                            </svg>
+                                            <span>{{ $book->arrival_month_name }} {{ $book->arrival_year ?? '' }}</span>
+                                        </div>
+                                        <span class="text-[11px] font-semibold text-slate-400">
+                                            {{ __('landing.copies_available_of', ['available' => $book->available_copies, 'total' => $book->total_copies]) }}
+                                        </span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    @endforeach
+
+                </div>
+            </div>
+
+            {{-- Slider Indicators / Dots --}}
+            <div class="flex items-center justify-center gap-2 mt-8">
+                <template x-for="i in (maxSlideIndex() + 1)" :key="i">
+                    <button @click="activeSlide = i - 1"
+                            type="button"
+                            :aria-label="'Go to slide ' + i"
+                            :class="activeSlide === (i - 1) ? 'w-8 bg-emerald-400' : 'w-2.5 bg-slate-700 hover:bg-slate-500'"
+                            class="h-2.5 rounded-full transition-all duration-300"></button>
+                </template>
+            </div>
+        @else
+            <div class="text-center py-16 bg-slate-800/50 rounded-3xl border border-dashed border-slate-700">
+                <p class="text-sm font-semibold text-slate-400">{{ __('landing.no_new_arrivals') }}</p>
+            </div>
+        @endif
+
+    </div>
+</section>
+
+{{-- ═══════════════════════════════ 4B. BUKU PALING POPULER (FAVORITE BOOKS) ═══════════════════════════════ --}}
 <section class="py-16 lg:py-24 bg-white border-t border-slate-200/60">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 

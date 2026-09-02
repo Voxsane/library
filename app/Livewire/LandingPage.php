@@ -40,6 +40,14 @@ class LandingPage extends Component
             ->take(8)
             ->get();
 
+        // ── Buku kedatangan baru (New Arrival) ────────────────────────────────
+        $newArrivalBooks = Book::with(['category', 'genres'])
+            ->orderByRaw('COALESCE(arrival_year, YEAR(created_at)) DESC')
+            ->orderByRaw('COALESCE(arrival_month, MONTH(created_at)) DESC')
+            ->latest('id')
+            ->take(10)
+            ->get();
+
         // ── Testimoni/review publik (jika ada data) ──────────────────────────
         // Hanya tampilkan review yang memiliki komentar ≥ 20 karakter
         // dan TIDAK menyertakan nama lengkap anggota (privasi anak)
@@ -56,6 +64,7 @@ class LandingPage extends Component
             'activeMembers',
             'activeLoans',
             'popularBooks',
+            'newArrivalBooks',
             'todayActivity',
             'todayLoans',
             'todayReturns',

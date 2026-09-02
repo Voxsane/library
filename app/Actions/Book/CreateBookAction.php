@@ -22,6 +22,13 @@ class CreateBookAction
             $data['available_copies'] = $data['total_copies'] ?? 1;
         }
 
+        if (empty($data['arrival_year'])) {
+            $data['arrival_year'] = (int) date('Y');
+        }
+        if (empty($data['arrival_month'])) {
+            $data['arrival_month'] = (int) date('n');
+        }
+
         return $this->bookRepository->create($data, $genreIds);
     }
 }

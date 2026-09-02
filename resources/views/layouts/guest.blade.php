@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Perpustakaan YPA') }} — Masuk ke Sistem</title>
+        <title>{{ config('app.name', 'Perpustakaan YPA') }} — {{ __('auth.page_title_login') }}</title>
 
         <link rel="icon" type="image/png" href="{{ asset('images/logoypa.png') }}">
 
@@ -69,20 +69,20 @@
                     </div>
 
                     <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-[1.12] tracking-tight mb-4 text-shadow-lg">
-                        Ruang Baca Gratis,<br>
-                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400">Ceria Setiap Hari.</span>
+                        {{ __('auth.hero_heading_1') }},<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-teal-200 to-emerald-400">{{ __('auth.hero_heading_2') }}</span>
                     </h1>
 
                     <p class="text-emerald-50/90 text-sm sm:text-base leading-relaxed font-medium mb-8 text-shadow-md">
-                        Fasilitas membaca gratis persembahan {{ __('landing.foundation_name') }} untuk mendukung minat baca, pengetahuan, dan cita-cita seluruh anak didik yayasan.
+                        {{ __('auth.hero_description', ['foundation' => __('landing.foundation_name')]) }}
                     </p>
 
                     {{-- Featured Badge Card --}}
                     <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-900/50 backdrop-blur-md border border-white/20 max-w-md shadow-xl hover:border-emerald-400/40 transition-all">
                         <img src="{{ asset('images/reading-library-2.jpg') }}" alt="Anak-anak membaca" class="w-12 h-12 rounded-xl object-cover border border-white/40 shadow-md flex-shrink-0">
                         <div>
-                            <p class="text-xs font-black text-white">Kegiatan Membaca Bersama</p>
-                            <p class="text-[11px] text-emerald-200/90 font-medium mt-0.5">Ribuan koleksi buku cerita &amp; ilmu pengetahuan tersedia gratis.</p>
+                            <p class="text-xs font-black text-white">{{ __('auth.card_feature_title') }}</p>
+                            <p class="text-[11px] text-emerald-200/90 font-medium mt-0.5">{{ __('auth.card_feature_desc') }}</p>
                         </div>
                     </div>
                 </div>
